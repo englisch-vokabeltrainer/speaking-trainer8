@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking Test Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear, encouraging – a coach next to two Year 8 students
+   IDEA: the exam table – a spinning question wheel, two picture cards, role cards face down
+   PICTURE: the working tool itself: wheel, drawn scenes A/B, role cards
+   COLOUR and TYPE: cobalt blue band, signal red accent, highlighter yellow; Baloo 2 + Nunito
+   LAYOUT: blue header with three part tabs, tool first, phrase help beside it, stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11151c);--ink:light-dark(#1b1f24,#eef1f5);--muted:light-dark(#566170,#a5afbc);
+--card:light-dark(#f2f5f9,#1b212b);--line:light-dark(#d9e0e8,#2d3542);
+--blue:#1f5fbf;--blueInk:light-dark(#1f5fbf,#86b2ff);--red:#d7263d;--yel:#ffc928;--yelSoft:light-dark(#fff4cc,#3a3112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+h2{font-size:clamp(24px,3.4vw,32px);font-weight:800}
+h3{font-size:19px;font-weight:600}
+p{margin:.4em 0}
+header{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;max-width:1240px;margin:auto}
+.top .sub{opacity:.9;font-weight:600}
+nav{display:flex;gap:6px;max-width:1240px;margin:16px auto 0;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:14px 14px 0 0;background:rgba(255,255,255,.14);min-height:44px}
+nav a small{display:block;font-weight:600;opacity:.85;font-size:13px}
+nav a[aria-current=true]{background:var(--bg);color:var(--blueInk)}
+main{max-width:1240px;margin:auto;padding:24px max(5vw,16px) 56px}
+section[data-view]{display:none}section[data-view].on{display:block}
+.intro{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.intro p{max-width:68ch;color:var(--muted)}
+.de{background:var(--yelSoft);border-radius:10px;padding:8px 12px;font-size:15px;color:var(--ink)}
+.de b{font-weight:800}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+button{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--blueInk);background:transparent;color:var(--blueInk);cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff}
+button.solid{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+/* wheel */
+.wheelbox{position:relative;width:min(100%,440px);aspect-ratio:1;margin:0 auto}
+.wheelbox svg{width:100%;height:100%;display:block}
+#wheel{transform-origin:50% 50%;transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--red);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.qcard{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.qcard .topic{font-weight:800;color:var(--red)}
+.qcard .q{font-family:"Baloo 2",sans-serif;font-size:clamp(22px,3vw,28px);font-weight:600;line-height:1.2;margin:6px 0 10px}
+.turn{display:inline-block;background:var(--yel);color:#1b1f24;font-weight:800;border-radius:999px;padding:4px 12px;font-size:15px}
+.follow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.follow span{border:1px dashed var(--muted);border-radius:999px;padding:2px 10px;font-size:14px;color:var(--muted)}
+/* timer */
+.timer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:14px}
+.timer .t{font:800 30px/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;min-width:3.2em;white-space:nowrap}
+.timer.done .t{color:var(--red)}
+.timer select{min-height:40px}
+.timer button{min-height:40px;padding:4px 12px}
+/* phrases */
+details{border-top:1px solid var(--line);padding:6px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
+ul.ph{margin:4px 0 8px;padding-left:1.1em}ul.ph li{margin:2px 0}
+/* pictures */
+.pics{display:grid;gap:14px}
+.pics.split{grid-template-columns:minmax(0,1fr)}
+.pic{position:relative;border-radius:16px;overflow:hidden;border:3px solid var(--line);background:#fff}
+.pic svg{display:block;width:100%;height:auto}
+.pic .lab{position:absolute;left:10px;top:10px;background:var(--red);color:#fff;font-weight:800;border-radius:10px;padding:2px 10px}
+.pic.b .lab{background:var(--blue)}
+.pic.flip{transform:rotate(180deg)}
+.cover{display:grid;place-items:center;text-align:center;aspect-ratio:400/260;background:repeating-linear-gradient(45deg,var(--card) 0 14px,var(--bg) 14px 28px);border:3px dashed var(--line);border-radius:16px;padding:16px;color:var(--muted);font-weight:700}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+.steps li{counter-increment:s;position:relative;padding:4px 0 4px 34px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:4px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.sol{margin-top:12px;background:var(--yelSoft);border-radius:14px;padding:12px 14px}
+.sol ol{margin:6px 0 0;padding-left:1.3em}
+/* dialogue */
+.scen{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:16px}
+.scen button{text-align:left;border-color:var(--line);color:var(--ink);font-weight:700;padding:10px 12px}
+.scen button[aria-pressed=true]{border-color:var(--blue);color:#fff}
+.task{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:18px}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:600px){.roles{grid-template-columns:minmax(0,1fr)}}
+.role{border-radius:14px;padding:14px;border:2px solid var(--red);min-height:150px}
+.role.b{border-color:var(--blue)}
+.role h3{color:var(--red)}.role.b h3{color:var(--blueInk)}
+.role ul{margin:6px 0 0;padding-left:1.1em}
+.role .hid{color:var(--muted)}
+.check label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--blue)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tips .panel h3{color:var(--blueInk);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted);margin-top:18px}
+@media(prefers-reduced-motion:reduce){#wheel{transition-duration:.6s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Speaking Test Trainer</h1><span class="sub">Englisch · Jahrgang 8 · Sprechprüfung üben</span></div>
+  <nav aria-label="Parts">
+    <a href="#interview" data-nav="interview">Part 1<small>Interview</small></a>
+    <a href="#picture" data-nav="picture">Part 2<small>Information gap</small></a>
+    <a href="#dialogue" data-nav="dialogue">Part 3<small>Dialogue</small></a>
+    <a href="#tips" data-nav="tips">Tipps<small>So läuft's</small></a>
+  </nav>
+</header>
+<main>
+
+<section data-view="interview">
+  <div class="intro">
+    <div><h2>Part 1 – Spin the wheel interview</h2>
+    <p>Spin the wheel. The wheel picks a topic and a question. One of you asks, the other answers. Then swap roles.</p></div>
+    <p class="de"><b>Tipp:</b> Nie nur „Yes“ oder „No“ – immer <b>Antwort + Grund + Beispiel</b>.</p>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <div class="wheelbox"><div class="pointer" aria-hidden="true"></div><svg viewBox="0 0 400 400" role="img" aria-label="Question wheel"><g id="wheel"></g><circle cx="200" cy="200" r="34" fill="#fff" stroke="#1b1f24" stroke-width="3"/><text x="200" y="207" text-anchor="middle" font-family="Baloo 2, Arial, sans-serif" font-weight="800" font-size="20" fill="#1b1f24">SPIN</text></svg></div>
+      <div class="row" style="justify-content:center;margin-top:14px">
+        <button class="main" id="spin">Spin the wheel</button>
+        <button id="sameTopic" disabled>Another question, same topic</button>
+      </div>
+      <div class="qcard" id="qcard" aria-live="polite">
+        <span class="turn" id="turn">Student A asks – Student B answers</span>
+        <div class="topic" id="qTopic" style="margin-top:10px">Ready?</div>
+        <div class="q" id="qText">Press “Spin the wheel” to get your first question.</div>
+        <div class="follow" id="follow"></div>
+      </div>
+      <div class="timer" data-timer="60"></div>
+    </div>
+    <aside class="panel">
+      <h3>Useful phrases</h3>
+      <details open><summary>Giving a good answer</summary><ul class="ph">
+        <li>Well, let me think … / That's a good question.</li>
+        <li>I really like … because …</li><li>In my opinion … / I think …</li>
+        <li>For example, last weekend I …</li><li>To be honest, I don't like … very much.</li>
+        <li>Usually I … but sometimes I …</li><li>In the future I'd like to …</li></ul></details>
+      <details><summary>Keeping the talk going</summary><ul class="ph">
+        <li>What about you?</li><li>Really? Why?</li><li>That's interesting! Can you tell me more?</li>
+        <li>Me too! / Oh, I don't.</li><li>How often do you …?</li></ul></details>
+      <details><summary>If you get stuck</summary><ul class="ph">
+        <li>Sorry, could you say that again, please?</li><li>What does … mean?</li>
+        <li>I don't know the word, but it's a thing you use for …</li>
+        <li>Hmm, I've never thought about that. Maybe …</li></ul></details>
+      <details><summary>Follow-up questions (for the asker)</summary><ul class="ph">
+        <li>Why? / Why not?</li><li>Can you give me an example?</li><li>How did you feel?</li><li>Who with? / How often? / Since when?</li></ul></details>
+    </aside>
+  </div>
+</section>
+
+<section data-view="picture">
+  <div class="intro">
+    <div><h2>Part 2 – Information gap: describe the picture</h2>
+    <p>Student A and Student B have almost the same picture – but there are differences. Describe your picture and ask questions until you find all of them.</p></div>
+    <p class="de"><b>Tipp:</b> Erst grob (Wo? Wer? Was passiert?), dann Details mit <b>on the left, in the background, next to …</b></p>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <div class="row" style="margin-bottom:12px">
+        <label for="sceneSel" style="font-weight:800">Picture:</label>
+        <select id="sceneSel"></select>
+        <button id="sceneRnd">Random</button>
+      </div>
+      <div class="row" style="margin-bottom:12px" role="group" aria-label="Show picture">
+        <button data-show="A" class="solid" style="background:var(--red);border-color:var(--red)">Show picture A</button>
+        <button data-show="B" class="solid">Show picture B</button>
+        <button data-show="hide">Hide</button>
+        <button data-show="split">Table mode (A + B)</button>
+      </div>
+      <div class="pics" id="pics"></div>
+      <div class="row" style="margin-top:12px"><button id="solBtn">Show the differences</button><span id="solCount" style="color:var(--muted);font-weight:700"></span></div>
+      <div class="sol" id="sol" hidden></div>
+      <div class="timer" data-timer="120"></div>
+    </div>
+    <aside class="panel">
+      <h3>How to play (one device)</h3>
+      <ol class="steps">
+        <li>Student B looks away. Student A taps <b>Show picture A</b> and describes it. B listens and takes notes.</li>
+        <li>Tap <b>Hide</b>. Now A looks away. B taps <b>Show picture B</b> and describes it – and says what is different.</li>
+        <li>Ask each other questions about the things you are not sure about.</li>
+        <li>Check with <b>Show the differences</b>.</li>
+      </ol>
+      <p style="font-size:15px;color:var(--muted)"><b>Table mode:</b> Put a tablet flat on the table between you. Picture B is upside down, so each of you sees only your own picture the right way up. No peeking!</p>
+      <details open><summary>Describing</summary><ul class="ph">
+        <li>In my picture I can see … / This picture shows …</li>
+        <li>There is a … / There are three …</li>
+        <li>In the foreground / in the background / in the middle …</li>
+        <li>On the left / on the right / at the top / at the bottom …</li>
+        <li>next to · behind · in front of · between · under · above</li>
+        <li>A boy is reading. Two people are sitting on a bench.</li>
+        <li>It looks like … / Maybe they are …</li></ul></details>
+      <details><summary>Asking</summary><ul class="ph">
+        <li>Is there a … in your picture?</li><li>How many … are there?</li>
+        <li>What colour is the …?</li><li>Where exactly is the …?</li>
+        <li>What is the … doing?</li><li>What time is it on the clock?</li></ul></details>
+      <details><summary>Reacting</summary><ul class="ph">
+        <li>Same in my picture! / Mine too.</li><li>Oh, that's different. In my picture …</li>
+        <li>No, there isn't a … in my picture.</li><li>So that's a difference!</li></ul></details>
+    </aside>
+  </div>
+</section>
+
+<section data-view="dialogue">
+  <div class="intro">
+    <div><h2>Part 3 – Dialogue: make a plan together</h2>
+    <p>Choose a situation. Each of you reads only your own role card. Then talk and agree on every point of the plan.</p></div>
+    <p class="de"><b>Tipp:</b> Vorschläge machen, auf den Partner eingehen, auch mal widersprechen – und am Ende einen <b>Kompromiss</b> finden.</p>
+  </div>
+  <div class="scen" id="scen" role="group" aria-label="Situations"></div>
+  <div class="grid">
+    <div class="task" id="task"></div>
+    <aside class="panel">
+      <h3>Useful phrases</h3>
+      <details open><summary>Making suggestions</summary><ul class="ph">
+        <li>Why don't we …? / How about …ing?</li><li>Let's … / We could …</li><li>What do you think of …?</li></ul></details>
+      <details><summary>Agreeing</summary><ul class="ph">
+        <li>Good idea! / That sounds great.</li><li>I agree with you.</li><li>Yes, and we could also …</li></ul></details>
+      <details><summary>Disagreeing politely</summary><ul class="ph">
+        <li>I'm not sure that's a good idea, because …</li><li>I see your point, but …</li>
+        <li>I'd rather … / I'd prefer …</li><li>That's a bit too expensive / boring / far away.</li></ul></details>
+      <details><summary>Finding a compromise</summary><ul class="ph">
+        <li>OK, what if we …?</li><li>Let's do both: first …, then …</li>
+        <li>Fine – you choose the …, and I choose the …</li><li>So we agree that …</li></ul></details>
+      <details><summary>Asking your partner</summary><ul class="ph">
+        <li>What would you like to do?</li><li>Have you got a better idea?</li><li>Is that OK for you?</li></ul></details>
+      <details><summary>Summing up</summary><ul class="ph">
+        <li>So, to sum up: we're going to …</li><li>Great, then that's our plan.</li></ul></details>
+    </aside>
+  </div>
+</section>
+
+<section data-view="tips">
+  <div class="intro"><div><h2>So läuft die Sprechprüfung</h2>
+  <p>Die Sprechprüfung ersetzt in Jahrgang 8 eine Klassenarbeit. Ihr werdet meist zu zweit geprüft. Wie lange die einzelnen Teile dauern und was genau bewertet wird, sagt euch eure Lehrkraft.</p></div></div>
+  <div class="tips">
+    <div class="panel"><h3>Teil 1 – Interview</h3><p>Ihr stellt euch gegenseitig Fragen zu Alltagsthemen (Familie, Hobbys, Schule …).</p><ul class="ph"><li>Ganze Sätze, keine Ein-Wort-Antworten.</li><li>Begründen (<i>because …</i>) und ein Beispiel nennen.</li><li>Nachfragen: <i>What about you? Why?</i></li></ul></div>
+    <div class="panel"><h3>Teil 2 – Information Gap</h3><p>Ihr habt zwei fast gleiche Bilder und findet durch Beschreiben und Fragen die Unterschiede.</p><ul class="ph"><li>Ortsangaben üben: <i>next to, behind, in the background</i>.</li><li><i>There is / There are</i> richtig benutzen.</li><li>Für Tätigkeiten das Present Progressive: <i>She is reading.</i></li></ul></div>
+    <div class="panel"><h3>Teil 3 – Dialog</h3><p>Ihr plant gemeinsam etwas (Party, Wochenende, Ausflug …) und müsst euch einigen.</p><ul class="ph"><li>Eigene Vorschläge machen <b>und</b> auf den Partner reagieren.</li><li>Höflich widersprechen, Kompromisse finden.</li><li>Am Ende zusammenfassen.</li></ul></div>
+    <div class="panel"><h3>Worauf meist geachtet wird</h3><ul class="ph"><li><b>Inhalt:</b> Aufgabe vollständig erfüllt?</li><li><b>Interaktion:</b> Reagiert ihr aufeinander, fragt ihr nach?</li><li><b>Sprache:</b> Wortschatz und Grammatik</li><li><b>Aussprache und Flüssigkeit:</b> verständlich, ohne lange Pausen</li></ul></div>
+    <div class="panel"><h3>Wenn ihr hängen bleibt</h3><ul class="ph"><li>Umschreiben statt aufhören: <i>It's a thing you use for …</i></li><li>Zeit gewinnen: <i>Well, let me think …</i></li><li>Nachfragen: <i>Sorry, could you say that again?</i></li><li>Nicht ins Deutsche wechseln!</li></ul></div>
+    <div class="panel"><h3>So übt ihr mit dieser Seite</h3><ul class="ph"><li>Immer zu zweit, Rollen A und B tauschen.</li><li>Den Timer nutzen – so fühlt es sich an wie in der Prüfung.</li><li>Erst mit Phrasen-Hilfe, dann ohne.</li></ul></div>
+  </div>
+</section>
+<p class="note">Alle Fragen, Bilder und Situationen sind Übungsbeispiele und keine Original-Prüfungsaufgaben.</p>
+</main>
+
+<script>
+{
+/* ---------- Routing ---------- */
+const views=['interview','picture','dialogue','tips'];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'interview';
+  document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+  document.querySelectorAll('[data-nav]').forEach(a=>a.setAttribute('aria-current',a.dataset.nav===v));}
+addEventListener('hashchange',route);route();
+
+/* ---------- Timer ---------- */
+function makeTimer(el){
+  const def=+el.dataset.timer;let total=def,left=def,id=null;
+  el.innerHTML=`<span class="t">0:00</span><select aria-label="Time">${[30,60,90,120,180,240,300].map(s=>`<option value="${s}"${s===def?' selected':''}>${s<60?s+' sec':(s/60)+' min'}</option>`).join('')}</select><button class="go">Start</button><button class="rs">Reset</button>`;
+  const t=el.querySelector('.t'),go=el.querySelector('.go'),sel=el.querySelector('select');
+  const show=()=>{t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');};
+  const stop=()=>{clearInterval(id);id=null;go.textContent='Start';};
+  go.onclick=()=>{if(id){stop();return;}if(left<=0)left=total;el.classList.remove('done');go.textContent='Pause';
+    id=setInterval(()=>{left--;show();if(left<=0){stop();el.classList.add('done');t.textContent="Time's up!";}},1000);};
+  el.querySelector('.rs').onclick=()=>{stop();left=total;el.classList.remove('done');show();};
+  sel.onchange=()=>{stop();total=left=+sel.value;el.classList.remove('done');show();};
+  show();
+}
+document.querySelectorAll('[data-timer]').forEach(makeTimer);
+
+/* ---------- Part 1: Wheel ---------- */
+const topics=[
+ {n:'Me & my family',s:'Family',q:['Can you tell me something about your family?','Who do you get on best with in your family? Why?','What do you usually do together as a family at the weekend?','Have you got a pet? Tell me about it. If not, which pet would you like?','What jobs do you have to do at home?','Describe your room. What do you like about it?']},
+ {n:'Free time & hobbies',s:'Free time',q:['What do you like doing in your free time?','How long have you had your hobby? How did you start?','What did you do last weekend?','Is there a hobby you would like to try? Why?','Do you prefer spending your free time inside or outside? Why?','What do you do on a rainy afternoon?']},
+ {n:'School',s:'School',q:['What is your favourite subject? Why?','Which subject do you find difficult? What could help you?','Describe a normal school day for you.','What do you like about your school? What would you change?','Tell me about a school trip you remember.','Do you think homework is a good idea? Why (not)?']},
+ {n:'Friends',s:'Friends',q:['Tell me about your best friend.','What makes a good friend in your opinion?','What do you and your friends like doing together?','How do you keep in touch with your friends?','Have you ever had an argument with a friend? What happened?','Would you like to have a pen friend from another country? Why?']},
+ {n:'Food & drink',s:'Food',q:['What is your favourite food? Why?','What did you have for breakfast today?','Can you cook? What can you make?','Do you think you eat healthily? Why (not)?','Describe your perfect birthday meal.','Which food from another country do you like?']},
+ {n:'Holidays & travel',s:'Holidays',q:['Where did you go on your last holiday? What did you do there?','Do you prefer holidays by the sea or in the mountains? Why?','Which country would you like to visit one day? Why?','Have you ever been to an English-speaking country?','What do you always take with you on holiday?','Tell me about the best day of a holiday you remember.']},
+ {n:'Media & technology',s:'Media',q:['How much time do you spend on your phone every day?','Which apps or websites do you use most? What for?','What is your favourite film or series? What is it about?','Do you play computer games? Which ones?','Do you think social media is good or bad for teenagers? Why?','Could you live without your phone for a week? Why (not)?']},
+ {n:'My town',s:'My town',q:['Where do you live? Describe your town or village.','What can young people do in your town?','What is your favourite place in your town? Why?','If a friend from England visited you, where would you take them?','What would you change about your town?','Would you like to live in a big city one day? Why (not)?']},
+ {n:'Sport & health',s:'Sport',q:['Do you do any sports? Tell me about it.','Which sport would you never do? Why?','What do you do to stay fit and healthy?','Do you like watching sport? Which sports?','How many hours do you sleep? Is that enough?','Tell me about a time you won or lost a game.']},
+ {n:'The future',s:'Future',q:['What job would you like to do in the future? Why?','Where do you think you will live in ten years?','What would you like to learn in the next few years?','What are your plans for the next holidays?','If you could change one thing in the world, what would it be?','What will you do after school today?']}
+];
+const follows=['Why?','Can you give an example?','How often?','What about you? (ask back)'];
+const cols=['#1f5fbf','#d7263d','#ffc928','#2a9d8f'];
+const W=document.getElementById('wheel'),N=topics.length,seg=360/N,R=190,C=200;
+const pt=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)];
+W.innerHTML=topics.map((t,i)=>{const a0=i*seg,a1=a0+seg,[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),mid=a0+seg/2,c=cols[i%4],tc=c==='#ffc928'?'#1b1f24':'#fff';
+  return `<path d="M${C} ${C}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${C+R*0.6}" y="${C+6}" text-anchor="middle" transform="rotate(${mid-90} ${C} ${C})" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="17" fill="${tc}">${t.s}</text>`;}).join('')+`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#1b1f24" stroke-width="4"/>`;
+let rot=0,cur=null,turnA=true,spinning=false,lastQ=-1;
+const qT=document.getElementById('qText'),qTop=document.getElementById('qTopic'),turn=document.getElementById('turn'),same=document.getElementById('sameTopic');
+function ask(i){const t=topics[i];let k;do{k=Math.floor(Math.random()*t.q.length);}while(k===lastQ&&t.q.length>1);lastQ=k;
+  qTop.textContent=t.n;qT.textContent=t.q[k];
+  document.getElementById('follow').innerHTML='<span style="border:0;padding-left:0">Follow-up ideas:</span>'+follows.map(f=>`<span>${f}</span>`).join('');}
+function setTurn(){turn.textContent=turnA?'Student A asks – Student B answers':'Student B asks – Student A answers';}
+document.getElementById('spin').onclick=()=>{if(spinning)return;spinning=true;
+  const i=Math.floor(Math.random()*N),jit=(Math.random()-.5)*seg*0.7;
+  const target=360-(i*seg+seg/2)+jit;rot=rot-(rot%360)+360*5+target;
+  W.style.transform=`rotate(${rot}deg)`;qTop.textContent='Spinning …';qT.textContent='…';
+  setTimeout(()=>{spinning=false;cur=i;lastQ=-1;if(qTop.dataset.started)turnA=!turnA;qTop.dataset.started=1;setTurn();ask(i);same.disabled=false;},matchMedia('(prefers-reduced-motion: reduce)').matches?700:4300);};
+same.onclick=()=>{if(cur!==null)ask(cur);};
+
+/* ---------- Part 2: Pictures ---------- */
+const P=(x,y,c,h='#3b2a1a')=>`<line x1="${x-4}" y1="${y-11}" x2="${x-5}" y2="${y}" stroke="#333" stroke-width="3" stroke-linecap="round"/><line x1="${x+4}" y1="${y-11}" x2="${x+5}" y2="${y}" stroke="#333" stroke-width="3" stroke-linecap="round"/><rect x="${x-8}" y="${y-29}" width="16" height="20" rx="5" fill="${c}"/><circle cx="${x}" cy="${y-36}" r="7.5" fill="#f1c27d"/><path d="M${x-7.5} ${y-37}a7.5 7.5 0 0 1 15 0z" fill="${h}"/>`;
+const PS=(x,y,c,h='#3b2a1a')=>`<path d="M${x} ${y}h12v12" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="${x-8}" y="${y-20}" width="16" height="20" rx="5" fill="${c}"/><circle cx="${x}" cy="${y-27}" r="7.5" fill="#f1c27d"/><path d="M${x-7.5} ${y-28}a7.5 7.5 0 0 1 15 0z" fill="${h}"/>`;
+const tree=(x,y)=>`<rect x="${x-6}" y="${y-45}" width="12" height="45" fill="#7a4e2d"/><circle cx="${x}" cy="${y-62}" r="30" fill="#3f9b4b"/><circle cx="${x-18}" cy="${y-48}" r="18" fill="#4fae5a"/><circle cx="${x+18}" cy="${y-50}" r="18" fill="#4fae5a"/>`;
+const cloud=(x,y)=>`<g fill="#fff"><ellipse cx="${x}" cy="${y}" rx="24" ry="12"/><ellipse cx="${x+18}" cy="${y-6}" rx="16" ry="12"/><ellipse cx="${x-16}" cy="${y+2}" rx="14" ry="9"/></g>`;
+const sun=(x,y)=>`<circle cx="${x}" cy="${y}" r="20" fill="#ffd23f"/>`;
+const dog=(x,y)=>`<g><ellipse cx="${x}" cy="${y-12}" rx="16" ry="8" fill="#9b6a3c"/><circle cx="${x+16}" cy="${y-20}" r="7" fill="#9b6a3c"/><ellipse cx="${x+13}" cy="${y-21}" rx="3" ry="6" fill="#6b4423"/><path d="M${x-10} ${y-6}v8M${x-4} ${y-6}v8M${x+6} ${y-6}v8M${x+10} ${y-6}v8M${x-15} ${y-14}l-8 -8" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/></g>`;
+const cat=(x,y)=>`<g><ellipse cx="${x}" cy="${y-10}" rx="13" ry="7" fill="#777"/><circle cx="${x+13}" cy="${y-18}" r="6" fill="#777"/><path d="M${x+8} ${y-22}l2 -7 4 5zM${x+14} ${y-23}l4 -6 2 7z" fill="#777"/><path d="M${x-12} ${y-12}q-12 -4 -8 -16" stroke="#777" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M${x-7} ${y-5}v5M${x+7} ${y-5}v5" stroke="#555" stroke-width="3"/></g>`;
+const duck=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="6" fill="#fff"/><circle cx="${x+8}" cy="${y-7}" r="4.5" fill="#2e7d32"/><path d="M${x+12} ${y-7}l6 1 -6 2z" fill="#f4a024"/>`;
+const clock=(x,y,r,h,m)=>{const ha=(h%12+m/60)*30*Math.PI/180,ma=m*6*Math.PI/180;
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#333" stroke-width="3"/><line x1="${x}" y1="${y}" x2="${(x+r*.5*Math.sin(ha)).toFixed(1)}" y2="${(y-r*.5*Math.cos(ha)).toFixed(1)}" stroke="#222" stroke-width="3.5" stroke-linecap="round"/><line x1="${x}" y1="${y}" x2="${(x+r*.8*Math.sin(ma)).toFixed(1)}" y2="${(y-r*.8*Math.cos(ma)).toFixed(1)}" stroke="#222" stroke-width="2" stroke-linecap="round"/>`;};
+const gull=(x,y)=>`<path d="M${x} ${y}q6 -7 12 0q6 -7 12 0" stroke="#333" stroke-width="2.5" fill="none"/>`;
+const txt=(x,y,s,sz,c,w=800)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="${w}" font-size="${sz}" fill="${c}">${s}</text>`;
+
+const scenes=[
+ {name:'In the park',draw:v=>{const A=v==='A';let s=`<rect width="400" height="150" fill="#bfe3ff"/><rect y="140" width="400" height="120" fill="#8fd16f"/><ellipse cx="320" cy="212" rx="62" ry="24" fill="#5bb3e6"/>`+sun(55,40);
+   s+=A?cloud(200,45):cloud(165,40)+cloud(250,62)+cloud(330,35);
+   s+=tree(80,178);if(A)s+=`<g stroke="#333" stroke-width="3" fill="none"><circle cx="115" cy="210" r="11"/><circle cx="147" cy="210" r="11"/><path d="M115 210l12 -18h16l4 18M127 192l8 18"/></g>`;
+   s+=`<rect x="165" y="185" width="76" height="8" rx="2" fill="#8b5a2b"/><path d="M171 193v18M235 193v18" stroke="#8b5a2b" stroke-width="5"/><rect x="165" y="164" width="76" height="6" rx="2" fill="#8b5a2b"/>`;
+   s+=PS(185,185,'#e94f37');if(!A)s+=PS(218,185,'#3a86ff','#d9a441');
+   s+=A?dog(222,236):cat(222,236);
+   [[296,212],[322,217],[348,208]].slice(0,A?3:2).forEach(([x,y])=>s+=duck(x,y));
+   const kc=A?'#e63946':'#1d4ed8';s+=`<path d="M300 60l14 18 -14 22 -14 -22z" fill="${kc}"/><path d="M300 100q20 40 52 22" stroke="#555" stroke-width="1.5" fill="none"/>`+P(360,178,'#ffbe0b','#222');return s;},
+  diff:['Clouds: one cloud (A) – three clouds (B)','Bike next to the tree: yes (A) – no (B)','Bench: one person (A) – two people (B)','Animal under the bench: a dog (A) – a cat (B)','Ducks on the pond: three (A) – two (B)','Kite: red (A) – blue (B)']},
+ {name:'In the kitchen',draw:v=>{const A=v==='A';let s=`<rect width="400" height="195" fill="#f6e7c8"/><rect y="195" width="400" height="65" fill="#c8a27a"/>`;
+   s+=`<rect x="28" y="28" width="112" height="84" fill="${A?'#bfe3ff':'#56647f'}" stroke="#fff" stroke-width="6"/>`;
+   s+=A?sun(70,62):`<g stroke="#bfd4ff" stroke-width="2">${[40,58,76,94,112,128].map((x,i)=>`<line x1="${x}" y1="${38+(i%2)*14}" x2="${x-5}" y2="${52+(i%2)*14}"/><line x1="${x+6}" y1="${74+(i%3)*8}" x2="${x+1}" y2="${88+(i%3)*8}"/>`).join('')}</g>`;
+   s+=`<line x1="84" y1="28" x2="84" y2="112" stroke="#fff" stroke-width="4"/><rect x="22" y="112" width="124" height="7" fill="#e2d2b0"/>`;
+   s+=A?`<path d="M74 112h20l-3 -16h-14z" fill="#c0603a"/><path d="M84 96q-14 -16 -4 -26M84 96q12 -14 6 -24M84 96v-22" stroke="#3f9b4b" stroke-width="5" fill="none" stroke-linecap="round"/>`
+       :`<path d="M76 112h16l-2 -20h-12z" fill="#7fb7d8"/><path d="M84 92v-18M80 92l-8 -14M88 92l8 -14" stroke="#3f9b4b" stroke-width="3"/><circle cx="84" cy="72" r="6" fill="#ff6fa7"/><circle cx="71" cy="77" r="6" fill="#ff6fa7"/><circle cx="97" cy="77" r="6" fill="#ff6fa7"/>`;
+   s+=clock(200,55,24,A?8:7,A?0:30);
+   s+=`<rect x="250" y="25" width="62" height="58" fill="#fff" stroke="#bbb"/><rect x="250" y="25" width="62" height="16" fill="#d7263d"/>`+txt(281,37,A?'JUNE':'MAY',11,'#fff')+txt(281,72,'12',24,'#333');
+   s+=`<rect x="332" y="72" width="56" height="123" rx="6" fill="#e8eef2" stroke="#b8c4cc"/><line x1="332" y1="115" x2="388" y2="115" stroke="#b8c4cc"/><rect x="378" y="86" width="4" height="18" fill="#99a"/><rect x="378" y="125" width="4" height="22" fill="#99a"/>`;
+   s+=A?cat(170,250):'';
+   s+=`<rect x="80" y="165" width="215" height="10" rx="3" fill="#8b5a2b"/><path d="M92 175v70M283 175v70" stroke="#8b5a2b" stroke-width="7"/>`;
+   const pl=A?[105,235,268]:[105,135,235,268];pl.forEach(x=>s+=`<ellipse cx="${x}" cy="162" rx="14" ry="4" fill="#fff" stroke="#aaa"/>`);
+   s+=A?`<circle cx="178" cy="147" r="7" fill="#d62828"/><circle cx="192" cy="145" r="7" fill="#e63946"/><circle cx="185" cy="137" r="7" fill="#c1121f"/>`
+       :`<path d="M168 148q16 10 32 -6" stroke="#f2c94c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M170 142q16 10 30 -8" stroke="#f7d65f" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+   s+=`<path d="M166 150h40q-4 14 -20 14t-20 -14z" fill="#3a86ff"/>`;return s;},
+  diff:['Weather outside: sunny (A) – rainy (B)','Clock: eight o’clock (A) – half past seven (B)','Calendar: June (A) – May (B)','On the window sill: a green plant (A) – flowers in a vase (B)','Plates on the table: three (A) – four (B)','Fruit bowl: apples (A) – bananas (B)','Under the table: a cat (A) – nothing (B)']},
+ {name:'In the classroom',draw:v=>{const A=v==='A';let s=`<rect width="400" height="200" fill="#e9f1f7"/><rect y="200" width="400" height="60" fill="#b9a58a"/>`;
+   s+=`<rect x="105" y="22" width="185" height="86" rx="4" fill="#2f4f3f" stroke="#8b5a2b" stroke-width="5"/>`+txt(197,55,A?'Monday':'Friday',22,'#fff',600)+txt(197,85,'Homework: p. '+(A?'34':'43'),14,'#e6f0e6',600);
+   s+=clock(52,48,22,A?9:11,0);
+   s+=`<rect x="322" y="28" width="62" height="76" fill="#bfe3ff" stroke="#fff" stroke-width="6"/><line x1="353" y1="28" x2="353" y2="104" stroke="#fff" stroke-width="4"/>`;
+   s+=P(320,200,A?'#2a9d8f':'#9b5de5','#555');
+   s+=`<rect x="200" y="162" width="92" height="9" fill="#8b5a2b"/><path d="M206 171v29M286 171v29" stroke="#8b5a2b" stroke-width="5"/>`;
+   s+=A?`<path d="M228 162h14l-4 -6h-6z" fill="#555"/><circle cx="235" cy="142" r="14" fill="#3a86ff"/><path d="M228 136q6 -4 8 2t6 4" fill="#4fae5a"/>`
+       :`<rect x="220" y="152" width="34" height="9" fill="#d7263d"/><rect x="223" y="143" width="30" height="9" fill="#ffc928"/><rect x="221" y="134" width="32" height="9" fill="#2a9d8f"/>`;
+   const kids=[[50,'#e94f37'],[130,'#ffbe0b'],[210,'#3a86ff']];kids.forEach(([x,c],i)=>{if(A||i<2)s+=PS(x,232,c,i===1?'#d9a441':'#3b2a1a');s+=`<rect x="${x-30}" y="230" width="62" height="8" fill="#a0764b"/><path d="M${x-26} 238v20M${x+28} 238v20" stroke="#a0764b" stroke-width="4"/>`;});
+   s+=`<path d="M262 256h26l-3 -24h-20z" fill="${A?'#d7263d':'#ffc928'}"/><path d="M268 232q7 -10 14 0" stroke="#333" stroke-width="2" fill="none"/>`;return s;},
+  diff:['Board: Monday (A) – Friday (B)','Homework: page 34 (A) – page 43 (B)','Clock: nine o’clock (A) – eleven o’clock (B)','Teacher’s T-shirt: green (A) – purple (B)','On the teacher’s desk: a globe (A) – books (B)','Students: three (A) – two (B)','Bag on the floor: red (A) – yellow (B)']},
+ {name:'At the beach',draw:v=>{const A=v==='A';let s=`<rect width="400" height="115" fill="#9fd8ff"/><rect y="110" width="400" height="55" fill="#2e86c1"/><rect y="160" width="400" height="100" fill="#f2d49b"/>`+sun(345,40);
+   [[70,40],[110,62],[170,30],[205,55]].slice(0,A?2:4).forEach(([x,y])=>s+=gull(x,y));
+   s+=`<path d="M220 140h70l-12 14h-46z" fill="#8b5a2b"/><line x1="255" y1="140" x2="255" y2="92" stroke="#555" stroke-width="3"/><path d="M257 94l28 42h-28z" fill="${A?'#ffffff':'#d7263d'}" stroke="#555"/>`;
+   if(A)s+=`<circle cx="110" cy="136" r="7" fill="#f1c27d"/><path d="M110 129a7 7 0 0 1 7 6h-14a7 7 0 0 1 7 -6" fill="#3b2a1a"/><path d="M96 142l8 -6M124 142l-8 -6" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"/>`;
+   s+=`<rect x="60" y="222" width="70" height="20" fill="#3a86ff" transform="rotate(-6 95 232)"/><line x1="95" y1="232" x2="95" y2="178" stroke="#555" stroke-width="3"/><path d="M55 182a40 22 0 0 1 80 0z" fill="${A?'#d7263d':'#ffc928'}"/>`;
+   s+=`<rect x="270" y="210" width="50" height="28" fill="#e0b46a"/><rect x="266" y="196" width="16" height="16" fill="#e0b46a"/><rect x="308" y="196" width="16" height="16" fill="#e0b46a"/><rect x="286" y="188" width="18" height="24" fill="#e0b46a"/>`;
+   if(A)s+=`<line x1="295" y1="188" x2="295" y2="166" stroke="#555" stroke-width="2"/><path d="M295 166l14 5 -14 5z" fill="#d7263d"/>`;
+   s+=A?`<circle cx="200" cy="232" r="14" fill="#fff"/><path d="M186 232a14 14 0 0 1 28 0z" fill="#d7263d"/><path d="M193 220a14 14 0 0 1 0 24" stroke="#3a86ff" stroke-width="4" fill="none"/>`
+       :`<path d="M188 220h24l-4 26h-16z" fill="#f4a024"/><path d="M190 220q10 -14 20 0" stroke="#333" stroke-width="2" fill="none"/>`;return s;},
+  diff:['Seagulls: two (A) – four (B)','Sail of the boat: white (A) – red (B)','Swimmer in the sea: yes (A) – no (B)','Umbrella: red (A) – yellow (B)','Sandcastle: with a flag (A) – without a flag (B)','In the sand: a ball (A) – a bucket (B)']},
+ {name:'In town',draw:v=>{const A=v==='A';let s=`<rect width="400" height="200" fill="#cfe8ff"/><rect y="190" width="400" height="22" fill="#c4c4c4"/><rect y="212" width="400" height="48" fill="#555"/><path d="M0 236h400" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>`;
+   if(A)s+=cloud(200,30);
+   const shops=[[10,'#f4a261','BAKERY'],[140,'#90be6d','CAFE'],[270,'#a2d2ff',A?'BOOKS':'SHOES']];
+   shops.forEach(([x,c,n])=>{s+=`<rect x="${x}" y="70" width="120" height="120" fill="${c}"/><rect x="${x}" y="58" width="120" height="14" fill="#333"/><rect x="${x+8}" y="78" width="104" height="22" fill="#fff"/>`+txt(x+60,95,n,15,'#222')+`<rect x="${x+10}" y="112" width="58" height="50" fill="#e8f4ff" stroke="#fff" stroke-width="3"/><rect x="${x+78}" y="122" width="30" height="68" fill="#6b4423"/>`;});
+   if(!A)s+=txt(39,143,'SALE',14,'#d7263d');
+   s+=`<rect x="40" y="200" width="150" height="40" rx="6" fill="#d7263d"/><rect x="50" y="207" width="26" height="14" fill="#cfe8ff"/><rect x="82" y="207" width="26" height="14" fill="#cfe8ff"/><rect x="114" y="207" width="26" height="14" fill="#cfe8ff"/><rect x="150" y="205" width="32" height="18" fill="#222"/>`+txt(166,219,A?'7':'12',14,'#ffc928')+`<circle cx="70" cy="242" r="9" fill="#222"/><circle cx="160" cy="242" r="9" fill="#222"/>`;
+   s+=`<rect x="247" y="140" width="5" height="52" fill="#333"/><rect x="238" y="104" width="22" height="40" rx="4" fill="#222"/><circle cx="249" cy="115" r="6" fill="${A?'#ff3b3b':'#552222'}"/><circle cx="249" cy="133" r="6" fill="${A?'#224422':'#3bdc5a'}"/>`;
+   s+=P(345,192,'#264653');
+   s+=A?`<line x1="345" y1="166" x2="345" y2="140" stroke="#333" stroke-width="2"/><path d="M322 144a23 14 0 0 1 46 0z" fill="#9b5de5"/>`:dog(372,192);return s;},
+  diff:['Third shop: BOOKS (A) – SHOES (B)','SALE sign in the bakery window: no (A) – yes (B)','Bus number: 7 (A) – 12 (B)','Traffic light: red (A) – green (B)','Person on the right: with an umbrella (A) – with a dog (B)','Cloud in the sky: yes (A) – no (B)']}
+];
+const sel=document.getElementById('sceneSel'),pics=document.getElementById('pics'),sol=document.getElementById('sol'),solBtn=document.getElementById('solBtn');
+sel.innerHTML=scenes.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+let mode='hide';
+const svg=(i,v)=>`<svg viewBox="0 0 400 260" role="img" aria-label="${scenes[i].name}, picture ${v}">${scenes[i].draw(v)}</svg>`;
+function renderPics(){const i=+sel.value;
+  if(mode==='hide')pics.innerHTML=`<div class="cover">Picture hidden.<br>Who is next? Tap “Show picture A” or “Show picture B”.</div>`;
+  else if(mode==='split')pics.innerHTML=`<div class="pic b flip"><span class="lab">Student B</span>${svg(i,'B')}</div><div class="pic"><span class="lab">Student A</span>${svg(i,'A')}</div>`;
+  else pics.innerHTML=`<div class="pic ${mode==='B'?'b':''}"><span class="lab">Picture ${mode}</span>${svg(i,mode)}</div>`;
+  document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===mode));
+  document.getElementById('solCount').textContent=`There are ${scenes[i].diff.length} differences.`;}
+function renderSol(){const i=+sel.value;sol.innerHTML=`<b>The differences</b><ol>${scenes[i].diff.map(d=>`<li>${d}</li>`).join('')}</ol>`;}
+document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{mode=b.dataset.show;renderPics();});
+sel.onchange=()=>{mode='hide';sol.hidden=true;solBtn.textContent='Show the differences';renderPics();};
+document.getElementById('sceneRnd').onclick=()=>{let n;do{n=Math.floor(Math.random()*scenes.length);}while(n===+sel.value);sel.value=n;sel.onchange();};
+solBtn.onclick=()=>{sol.hidden=!sol.hidden;if(!sol.hidden)renderSol();solBtn.textContent=sol.hidden?'Show the differences':'Hide the differences';};
+renderPics();
+
+/* ---------- Part 3: Dialogue ---------- */
+const sc=[
+ {t:'Plan a birthday party',s:'Your friend Lena turns 14 next month. You want to plan a surprise party for her together.',agree:['When and where?','Food and drinks','What to do at the party','A present for Lena'],
+  a:['You want to have the party at your house on Saturday evening.','You would like to order pizza.','You think karaoke is great fun.','You can only give €10 for the present.'],
+  b:['You think a party in the park is better – it’s summer!','You would like to have a barbecue.','Lena loves football – you want to play a match.','You can’t come on Saturday evening (family dinner).']},
+ {t:'A weekend with friends',s:'You and your partner have a free weekend. Plan your Saturday together.',agree:['What to do in the morning','Where to have lunch','What to do in the afternoon','How much money you spend'],
+  a:['You want to go swimming at the lake.','You love burgers.','You have €20.','You must be home by 7 pm.'],
+  b:['You don’t like swimming very much.','You want to go shopping in the city centre or to the cinema.','You are a vegetarian.','You have only €15.']},
+ {t:'A class trip',s:'Your class can go on a one-day trip. Your teacher wants an idea from you two.',agree:['Where to go','How to get there','What to do there','What everybody should bring'],
+  a:['You want to go to the zoo.','You think the bus is cheap and easy.','You want a picnic for lunch.','Some classmates can’t walk very far.'],
+  b:['You want to go to a climbing park.','You think the train is faster.','You want to eat at a restaurant.','The trip should not cost more than €25 per person.']},
+ {t:'A film night',s:'You want to have a film night with three friends this Friday.',agree:['Whose home','Which kind of film','Snacks and drinks','What time to start and finish'],
+  a:['You can have the film night at your place, but you must be quiet after 10 pm.','You love horror films.','You want popcorn and cola.'],
+  b:['Your younger brother is scared of horror films – and he will be there.','You want to watch a comedy or an action film.','You want healthy snacks, like fruit and juice.']},
+ {t:'A present for your teacher',s:'Your English teacher is leaving the school. Your class wants to give him or her a present.',agree:['What present','How much money each student pays','Who buys it','How you give it to the teacher'],
+  a:['You want to buy a book about London.','Every student should pay €3.','You want to sing a song in English for the teacher.'],
+  b:['You want to make a photo book with pictures of the class.','You think €2 per student is enough.','You are too shy to sing – you want to write a card.']},
+ {t:'A stall at the school fair',s:'Your class has a stall at the summer fair. The money is for a new football for the school.',agree:['What to sell','Prices','Who works when','How to decorate the stall'],
+  a:['You want to sell cakes and waffles.','You think €1.50 for a waffle is OK.','You can only work in the morning.'],
+  b:['You want to sell second-hand books and games.','You think everything should cost €1.','You have football training in the morning.']},
+ {t:'A visitor from England',s:'Sam, an exchange student from England, is visiting your town for one day. Plan the day.',agree:['What to show Sam in the morning','Lunch – German or international food?','An afternoon activity','Something to remember the day'],
+  a:['You want to show Sam the old town and the church.','You think Sam should try typical German food.','You want to go bowling in the afternoon.'],
+  b:['You think old buildings are boring for teenagers.','You want to go to the shopping centre.','Sam loves animals – you want to go to the zoo.']},
+ {t:'Cook dinner for your family',s:'You and your partner want to surprise your families and cook dinner together.',agree:['Starter, main course and dessert','Who buys what','When to start cooking','Who washes up'],
+  a:['You want to make spaghetti with tomato sauce.','You can make a chocolate cake.','You hate washing up.'],
+  b:['Your mum doesn’t eat meat.','You want to make a salad as a starter.','You don’t have much time on Sunday morning.']},
+ {t:'Help the animal shelter',s:'The animal shelter in your town needs money. Your class wants to help.',agree:['What you do to raise money','Where and when','How to tell people about it','What to do with the money'],
+  a:['You want to organise a sponsored run.','You want to put posters up in town.','You want to buy food for the dogs.'],
+  b:['You think a run is too much work – a cake sale is easier.','You want to make a video for social media.','You want to buy toys and blankets for the cats.']},
+ {t:'A holiday with a friend',s:'Your friend’s family has invited you on holiday for one week. You can choose where to go.',agree:['Where to go','Where to stay','Two activities','What to pack'],
+  a:['You want to go to the seaside.','You love camping.','You want to try surfing.'],
+  b:['You prefer the mountains.','You want to stay in a hotel or a holiday flat.','You get sunburnt very easily.']}
+];
+const scen=document.getElementById('scen'),task=document.getElementById('task');let cs=0;
+scen.innerHTML=sc.map((s,i)=>`<button data-sc="${i}">${s.t}</button>`).join('')+`<button id="scRnd" style="border-style:dashed">Random situation</button>`;
+function renderTask(){const s=sc[cs];
+  scen.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sc===cs));
+  task.innerHTML=`<span class="turn">Situation</span><h2 style="margin-top:10px">${s.t}</h2><p style="font-size:18px">${s.s}</p>
+   <h3 style="margin-top:12px">Agree on these points:</h3><div class="check">${s.agree.map((g,i)=>`<label><input type="checkbox" id="ag${cs}-${i}"> ${g}</label>`).join('')}</div>
+   <div class="roles">${['a','b'].map(r=>`<div class="role ${r}"><h3>Student ${r.toUpperCase()}</h3><div class="hid" data-role="${r}"><p>Only Student ${r.toUpperCase()} reads this card.</p><button data-reveal="${r}">Show my card</button></div></div>`).join('')}</div>
+   <div class="timer" data-timer="180"></div>
+   <p style="color:var(--muted);font-size:15px;margin-top:10px">Read your card for 1 minute. Then hide it and start talking. You don't have to win – find a plan you both like!</p>`;
+  task.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=()=>toggleRole(b.dataset.reveal));
+  makeTimer(task.querySelector('[data-timer]'));}
+function toggleRole(r){const s=sc[cs];
+  task.querySelectorAll('[data-role]').forEach(box=>{const me=box.dataset.role,open=me===r&&!box.dataset.open;
+    box.dataset.open=open?'1':'';box.classList.toggle('hid',!open);
+    box.innerHTML=open?`<ul>${s[me].map(x=>`<li>${x}</li>`).join('')}</ul><button data-reveal="${me}" style="margin-top:10px">Hide my card</button>`:`<p>Only Student ${me.toUpperCase()} reads this card.</p><button data-reveal="${me}">Show my card</button>`;});
+  task.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=()=>toggleRole(b.dataset.reveal));}
+scen.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{cs=+b.dataset.sc;renderTask();});
+document.getElementById('scRnd').onclick=()=>{let n;do{n=Math.floor(Math.random()*sc.length);}while(n===cs);cs=n;renderTask();task.scrollIntoView({behavior:'smooth',block:'start'});};
+renderTask();
+}
+</script>
+</body>
+</html>
