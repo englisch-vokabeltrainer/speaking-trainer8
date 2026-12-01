@@ -101,6 +101,19 @@ ul.ph{margin:4px 0 8px;padding-left:1.1em}ul.ph li{margin:2px 0}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .tips .panel h3{color:var(--blueInk);margin-bottom:4px}
 .note{font-size:14px;color:var(--muted);margin-top:18px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:16px}
+.fmts button{text-align:left;border-color:var(--line);color:var(--ink);padding:10px 14px}
+.fmts button small{display:block;font-weight:600;font-size:14px;color:var(--muted)}
+.fmts button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.fmts button[aria-pressed=true] small{color:#dfe8ff}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.thumbs button{position:relative;padding:0;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.thumbs svg{display:block;width:100%;height:auto}
+.thumbs .num{position:absolute;left:6px;top:6px;background:var(--ink);color:var(--bg);border-radius:8px;padding:0 9px;font-size:16px}
+.thumbs button.ok{border-color:#2a9d8f;box-shadow:0 0 0 3px #2a9d8f}
+.thumbs button.bad{border-color:var(--red);opacity:.7}
+.qs details{border-top:1px solid var(--line)}
+.ans{margin:0 0 10px;padding-left:4px}
 @media(prefers-reduced-motion:reduce){#wheel{transition-duration:.6s}}
 </style>
 </head>
@@ -159,9 +172,15 @@ ul.ph{margin:4px 0 8px;padding-left:1.1em}ul.ph li{margin:2px 0}
 
 <section data-view="picture">
   <div class="intro">
-    <div><h2>Part 2 – Information gap: describe the picture</h2>
-    <p>Student A and Student B have almost the same picture – but there are differences. Describe your picture and ask questions until you find all of them.</p></div>
+    <div><h2>Part 2 – Information gap: talking about pictures</h2>
+    <p>Choose a format and a picture. In every format one of you has information the other one doesn't have – so you have to describe, ask and listen carefully.</p></div>
     <p class="de"><b>Tipp:</b> Erst grob (Wo? Wer? Was passiert?), dann Details mit <b>on the left, in the background, next to …</b></p>
+  </div>
+  <div class="fmts" role="group" aria-label="Formats">
+    <button data-fmt="diff"><b>Spot the differences</b><small>A and B have different pictures</small></button>
+    <button data-fmt="which"><b>Which picture is it?</b><small>Find the secret picture</small></button>
+    <button data-fmt="memory"><b>Memory questions</b><small>Look, remember, answer</small></button>
+    <button data-fmt="draw"><b>Describe and draw</b><small>Your partner draws what you say</small></button>
   </div>
   <div class="grid">
     <div class="panel">
@@ -170,41 +189,39 @@ ul.ph{margin:4px 0 8px;padding-left:1.1em}ul.ph li{margin:2px 0}
         <select id="sceneSel"></select>
         <button id="sceneRnd">Random</button>
       </div>
-      <div class="row" style="margin-bottom:12px" role="group" aria-label="Show picture">
-        <button data-show="A" class="solid" style="background:var(--red);border-color:var(--red)">Show picture A</button>
-        <button data-show="B" class="solid">Show picture B</button>
-        <button data-show="hide">Hide</button>
-        <button data-show="split">Table mode (A + B)</button>
-      </div>
-      <div class="pics" id="pics"></div>
-      <div class="row" style="margin-top:12px"><button id="solBtn">Show the differences</button><span id="solCount" style="color:var(--muted);font-weight:700"></span></div>
-      <div class="sol" id="sol" hidden></div>
+      <div id="pane"></div>
       <div class="timer" data-timer="120"></div>
     </div>
     <aside class="panel">
-      <h3>How to play (one device)</h3>
-      <ol class="steps">
-        <li>Student B looks away. Student A taps <b>Show picture A</b> and describes it. B listens and takes notes.</li>
-        <li>Tap <b>Hide</b>. Now A looks away. B taps <b>Show picture B</b> and describes it – and says what is different.</li>
-        <li>Ask each other questions about the things you are not sure about.</li>
-        <li>Check with <b>Show the differences</b>.</li>
-      </ol>
-      <p style="font-size:15px;color:var(--muted)"><b>Table mode:</b> Put a tablet flat on the table between you. Picture B is upside down, so each of you sees only your own picture the right way up. No peeking!</p>
-      <details open><summary>Describing</summary><ul class="ph">
-        <li>In my picture I can see … / This picture shows …</li>
+      <h3>How to play</h3>
+      <ol class="steps" id="how"></ol>
+      <p id="howNote" style="font-size:15px;color:var(--muted)"></p>
+      <details open><summary>Describing a picture</summary><ul class="ph">
+        <li>In my picture I can see … / My picture shows …</li>
         <li>There is a … / There are three …</li>
         <li>In the foreground / in the background / in the middle …</li>
         <li>On the left / on the right / at the top / at the bottom …</li>
         <li>next to · behind · in front of · between · under · above</li>
         <li>A boy is reading. Two people are sitting on a bench.</li>
         <li>It looks like … / Maybe they are …</li></ul></details>
-      <details><summary>Asking</summary><ul class="ph">
+      <details><summary>Asking about the picture</summary><ul class="ph">
         <li>Is there a … in your picture?</li><li>How many … are there?</li>
         <li>What colour is the …?</li><li>Where exactly is the …?</li>
         <li>What is the … doing?</li><li>What time is it on the clock?</li></ul></details>
-      <details><summary>Reacting</summary><ul class="ph">
+      <details data-for="diff"><summary>Reacting and comparing</summary><ul class="ph">
         <li>Same in my picture! / Mine too.</li><li>Oh, that's different. In my picture …</li>
         <li>No, there isn't a … in my picture.</li><li>So that's a difference!</li></ul></details>
+      <details data-for="which"><summary>Guessing the picture</summary><ul class="ph">
+        <li>Is it the picture with the red kite?</li><li>In your picture, is the … red or blue?</li>
+        <li>So it can't be number 2.</li><li>I think it's number 3, because …</li></ul></details>
+      <details data-for="memory"><summary>Answering from memory</summary><ul class="ph">
+        <li>I think there were three ducks.</li><li>I'm quite sure the kite was red.</li>
+        <li>I'm not sure, but I think …</li><li>Sorry, I can't remember that.</li></ul></details>
+      <details data-for="draw"><summary>Describing for a drawing</summary><ul class="ph">
+        <li>First, draw a … in the top left corner.</li><li>Now draw a big / small … next to the …</li>
+        <li>It's about as big as the …</li><li>Under the … there is a …</li>
+        <li>Partner: Where exactly? / How big is it? / Like this?</li></ul></details>
+      <details id="vocab"><summary>Words for this picture</summary><ul class="ph" id="vocabList"></ul></details>
     </aside>
   </div>
 </section>
@@ -239,15 +256,15 @@ ul.ph{margin:4px 0 8px;padding-left:1.1em}ul.ph li{margin:2px 0}
 </section>
 
 <section data-view="tips">
-  <div class="intro"><div><h2>So läuft die Sprechprüfung</h2>
-  <p>Die Sprechprüfung ersetzt in Jahrgang 8 eine Klassenarbeit. Ihr werdet meist zu zweit geprüft. Wie lange die einzelnen Teile dauern und was genau bewertet wird, sagt euch eure Lehrkraft.</p></div></div>
+  <div class="intro"><div><h2>So läuft die Sprechprüfung ab</h2>
+  <p>In Jahrgang 8 ersetzt die Sprechprüfung eine Klassenarbeit. Meistens werdet ihr zu zweit geprüft. Wie lange die einzelnen Teile dauern und was genau bewertet wird, erfahrt ihr von eurer Lehrkraft.</p></div></div>
   <div class="tips">
-    <div class="panel"><h3>Teil 1 – Interview</h3><p>Ihr stellt euch gegenseitig Fragen zu Alltagsthemen (Familie, Hobbys, Schule …).</p><ul class="ph"><li>Ganze Sätze, keine Ein-Wort-Antworten.</li><li>Begründen (<i>because …</i>) und ein Beispiel nennen.</li><li>Nachfragen: <i>What about you? Why?</i></li></ul></div>
-    <div class="panel"><h3>Teil 2 – Information Gap</h3><p>Ihr habt zwei fast gleiche Bilder und findet durch Beschreiben und Fragen die Unterschiede.</p><ul class="ph"><li>Ortsangaben üben: <i>next to, behind, in the background</i>.</li><li><i>There is / There are</i> richtig benutzen.</li><li>Für Tätigkeiten das Present Progressive: <i>She is reading.</i></li></ul></div>
-    <div class="panel"><h3>Teil 3 – Dialog</h3><p>Ihr plant gemeinsam etwas (Party, Wochenende, Ausflug …) und müsst euch einigen.</p><ul class="ph"><li>Eigene Vorschläge machen <b>und</b> auf den Partner reagieren.</li><li>Höflich widersprechen, Kompromisse finden.</li><li>Am Ende zusammenfassen.</li></ul></div>
-    <div class="panel"><h3>Worauf meist geachtet wird</h3><ul class="ph"><li><b>Inhalt:</b> Aufgabe vollständig erfüllt?</li><li><b>Interaktion:</b> Reagiert ihr aufeinander, fragt ihr nach?</li><li><b>Sprache:</b> Wortschatz und Grammatik</li><li><b>Aussprache und Flüssigkeit:</b> verständlich, ohne lange Pausen</li></ul></div>
-    <div class="panel"><h3>Wenn ihr hängen bleibt</h3><ul class="ph"><li>Umschreiben statt aufhören: <i>It's a thing you use for …</i></li><li>Zeit gewinnen: <i>Well, let me think …</i></li><li>Nachfragen: <i>Sorry, could you say that again?</i></li><li>Nicht ins Deutsche wechseln!</li></ul></div>
-    <div class="panel"><h3>So übt ihr mit dieser Seite</h3><ul class="ph"><li>Immer zu zweit, Rollen A und B tauschen.</li><li>Den Timer nutzen – so fühlt es sich an wie in der Prüfung.</li><li>Erst mit Phrasen-Hilfe, dann ohne.</li></ul></div>
+    <div class="panel"><h3>Teil 1 – Interview</h3><p>Ihr stellt euch gegenseitig Fragen zu Alltagsthemen (Familie, Hobbys, Schule …).</p><ul class="ph"><li>In ganzen Sätzen antworten, nicht nur mit einem Wort.</li><li>Eine Begründung (<i>because …</i>) und ein Beispiel nennen.</li><li>Nachfragen: <i>What about you? Why?</i></li></ul></div>
+    <div class="panel"><h3>Teil 2 – Bilder und Informationslücke</h3><p>Jede Person hat Informationen, die der anderen fehlen. Durch Beschreiben und Nachfragen schließt ihr die Lücke. Auf dieser Seite gibt es dafür vier Übungsformen: Unterschiede finden, das geheime Bild erraten, Fragen aus dem Gedächtnis beantworten und nach Beschreibung zeichnen.</p><ul class="ph"><li>Ortsangaben üben: <i>next to, behind, in the background</i>.</li><li><i>There is / There are</i> richtig verwenden.</li><li>Für Tätigkeiten das Present Progressive: <i>She is reading.</i></li></ul></div>
+    <div class="panel"><h3>Teil 3 – Dialog</h3><p>Ihr plant gemeinsam etwas (eine Party, ein Wochenende, einen Ausflug …) und müsst euch einigen.</p><ul class="ph"><li>Eigene Vorschläge machen <b>und</b> auf die Vorschläge des Partners eingehen.</li><li>Höflich widersprechen und Kompromisse finden.</li><li>Am Ende das Ergebnis zusammenfassen.</li></ul></div>
+    <div class="panel"><h3>Worauf meistens geachtet wird</h3><ul class="ph"><li><b>Inhalt:</b> Habt ihr die Aufgabe vollständig erfüllt?</li><li><b>Interaktion:</b> Geht ihr aufeinander ein und fragt nach?</li><li><b>Sprache:</b> Wortschatz und Grammatik</li><li><b>Aussprache und Sprechfluss:</b> verständlich und ohne lange Pausen</li></ul></div>
+    <div class="panel"><h3>Wenn ihr nicht weiterwisst</h3><ul class="ph"><li>Umschreiben statt aufhören: <i>It's a thing you use for …</i></li><li>Zeit gewinnen: <i>Well, let me think …</i></li><li>Nachfragen: <i>Sorry, could you say that again, please?</i></li><li>Nicht ins Deutsche wechseln!</li></ul></div>
+    <div class="panel"><h3>So übt ihr mit dieser Seite</h3><ul class="ph"><li>Immer zu zweit üben und die Rollen A und B tauschen.</li><li>Den Timer nutzen – so fühlt es sich an wie in der Prüfung.</li><li>Erst mit den Useful Phrases üben, dann ohne.</li></ul></div>
   </div>
 </section>
 <p class="note">Alle Fragen, Bilder und Situationen sind Übungsbeispiele und keine Original-Prüfungsaufgaben.</p>
@@ -323,80 +340,165 @@ const clock=(x,y,r,h,m)=>{const ha=(h%12+m/60)*30*Math.PI/180,ma=m*6*Math.PI/180
 const gull=(x,y)=>`<path d="M${x} ${y}q6 -7 12 0q6 -7 12 0" stroke="#333" stroke-width="2.5" fill="none"/>`;
 const txt=(x,y,s,sz,c,w=800)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="${w}" font-size="${sz}" fill="${c}">${s}</text>`;
 
+/* Each scene: f[i]===true draws version A of feature i, false draws version B. */
 const scenes=[
- {name:'In the park',draw:v=>{const A=v==='A';let s=`<rect width="400" height="150" fill="#bfe3ff"/><rect y="140" width="400" height="120" fill="#8fd16f"/><ellipse cx="320" cy="212" rx="62" ry="24" fill="#5bb3e6"/>`+sun(55,40);
-   s+=A?cloud(200,45):cloud(165,40)+cloud(250,62)+cloud(330,35);
-   s+=tree(80,178);if(A)s+=`<g stroke="#333" stroke-width="3" fill="none"><circle cx="115" cy="210" r="11"/><circle cx="147" cy="210" r="11"/><path d="M115 210l12 -18h16l4 18M127 192l8 18"/></g>`;
+ {name:'In the park',words:'pond · duck · bench · kite · bike · tree · cloud · grass · to fly a kite',
+  f:[{l:'Clouds in the sky',a:'one cloud',b:'three clouds',q:'How many clouds are there in the sky?'},
+     {l:'Next to the tree',a:'a bike',b:'no bike',q:'Is there a bike next to the tree?'},
+     {l:'On the bench',a:'one person',b:'two people',q:'How many people are sitting on the bench?'},
+     {l:'In front of the bench',a:'a dog',b:'a cat',q:'Which animal is in front of the bench?'},
+     {l:'Ducks on the pond',a:'three',b:'two',q:'How many ducks are there on the pond?'},
+     {l:'The kite',a:'red',b:'blue',q:'What colour is the kite?'}],
+  draw:f=>{let s=`<rect width="400" height="150" fill="#bfe3ff"/><rect y="140" width="400" height="120" fill="#8fd16f"/><ellipse cx="320" cy="212" rx="62" ry="24" fill="#5bb3e6"/>`+sun(55,40);
+   s+=f[0]?cloud(200,45):cloud(165,40)+cloud(250,62)+cloud(330,35);
+   s+=tree(80,178);if(f[1])s+=`<g stroke="#333" stroke-width="3" fill="none"><circle cx="115" cy="210" r="11"/><circle cx="147" cy="210" r="11"/><path d="M115 210l12 -18h16l4 18M127 192l8 18"/></g>`;
    s+=`<rect x="165" y="185" width="76" height="8" rx="2" fill="#8b5a2b"/><path d="M171 193v18M235 193v18" stroke="#8b5a2b" stroke-width="5"/><rect x="165" y="164" width="76" height="6" rx="2" fill="#8b5a2b"/>`;
-   s+=PS(185,185,'#e94f37');if(!A)s+=PS(218,185,'#3a86ff','#d9a441');
-   s+=A?dog(222,236):cat(222,236);
-   [[296,212],[322,217],[348,208]].slice(0,A?3:2).forEach(([x,y])=>s+=duck(x,y));
-   const kc=A?'#e63946':'#1d4ed8';s+=`<path d="M300 60l14 18 -14 22 -14 -22z" fill="${kc}"/><path d="M300 100q20 40 52 22" stroke="#555" stroke-width="1.5" fill="none"/>`+P(360,178,'#ffbe0b','#222');return s;},
-  diff:['Clouds: one cloud (A) – three clouds (B)','Bike next to the tree: yes (A) – no (B)','Bench: one person (A) – two people (B)','Animal under the bench: a dog (A) – a cat (B)','Ducks on the pond: three (A) – two (B)','Kite: red (A) – blue (B)']},
- {name:'In the kitchen',draw:v=>{const A=v==='A';let s=`<rect width="400" height="195" fill="#f6e7c8"/><rect y="195" width="400" height="65" fill="#c8a27a"/>`;
-   s+=`<rect x="28" y="28" width="112" height="84" fill="${A?'#bfe3ff':'#56647f'}" stroke="#fff" stroke-width="6"/>`;
-   s+=A?sun(70,62):`<g stroke="#bfd4ff" stroke-width="2">${[40,58,76,94,112,128].map((x,i)=>`<line x1="${x}" y1="${38+(i%2)*14}" x2="${x-5}" y2="${52+(i%2)*14}"/><line x1="${x+6}" y1="${74+(i%3)*8}" x2="${x+1}" y2="${88+(i%3)*8}"/>`).join('')}</g>`;
+   s+=PS(185,185,'#e94f37');if(!f[2])s+=PS(218,185,'#3a86ff','#d9a441');
+   s+=f[3]?dog(222,236):cat(222,236);
+   [[296,212],[322,217],[348,208]].slice(0,f[4]?3:2).forEach(([x,y])=>s+=duck(x,y));
+   s+=`<path d="M300 60l14 18 -14 22 -14 -22z" fill="${f[5]?'#e63946':'#1d4ed8'}"/><path d="M300 100q20 40 52 22" stroke="#555" stroke-width="1.5" fill="none"/>`+P(360,178,'#ffbe0b','#222');return s;}},
+ {name:'In the kitchen',words:'window sill · fridge · calendar · clock · plate · fruit bowl · table · vase · It’s raining.',
+  f:[{l:'The weather outside',a:'sunny',b:'rainy',q:'What is the weather like outside?'},
+     {l:'The clock',a:'eight o’clock',b:'half past seven',q:'What time is it on the clock?'},
+     {l:'The calendar',a:'June',b:'May',q:'Which month is on the calendar?'},
+     {l:'On the window sill',a:'a green plant',b:'flowers in a vase',q:'What is on the window sill?'},
+     {l:'Plates on the table',a:'three',b:'four',q:'How many plates are there on the table?'},
+     {l:'In the fruit bowl',a:'apples',b:'bananas',q:'What fruit is in the bowl?'},
+     {l:'Under the table',a:'a cat',b:'nothing',q:'Is there an animal under the table?'}],
+  draw:f=>{let s=`<rect width="400" height="195" fill="#f6e7c8"/><rect y="195" width="400" height="65" fill="#c8a27a"/>`;
+   s+=`<rect x="28" y="28" width="112" height="84" fill="${f[0]?'#bfe3ff':'#56647f'}" stroke="#fff" stroke-width="6"/>`;
+   s+=f[0]?sun(70,62):`<g stroke="#bfd4ff" stroke-width="2">${[40,58,76,94,112,128].map((x,i)=>`<line x1="${x}" y1="${38+(i%2)*14}" x2="${x-5}" y2="${52+(i%2)*14}"/><line x1="${x+6}" y1="${74+(i%3)*8}" x2="${x+1}" y2="${88+(i%3)*8}"/>`).join('')}</g>`;
    s+=`<line x1="84" y1="28" x2="84" y2="112" stroke="#fff" stroke-width="4"/><rect x="22" y="112" width="124" height="7" fill="#e2d2b0"/>`;
-   s+=A?`<path d="M74 112h20l-3 -16h-14z" fill="#c0603a"/><path d="M84 96q-14 -16 -4 -26M84 96q12 -14 6 -24M84 96v-22" stroke="#3f9b4b" stroke-width="5" fill="none" stroke-linecap="round"/>`
+   s+=f[3]?`<path d="M74 112h20l-3 -16h-14z" fill="#c0603a"/><path d="M84 96q-14 -16 -4 -26M84 96q12 -14 6 -24M84 96v-22" stroke="#3f9b4b" stroke-width="5" fill="none" stroke-linecap="round"/>`
        :`<path d="M76 112h16l-2 -20h-12z" fill="#7fb7d8"/><path d="M84 92v-18M80 92l-8 -14M88 92l8 -14" stroke="#3f9b4b" stroke-width="3"/><circle cx="84" cy="72" r="6" fill="#ff6fa7"/><circle cx="71" cy="77" r="6" fill="#ff6fa7"/><circle cx="97" cy="77" r="6" fill="#ff6fa7"/>`;
-   s+=clock(200,55,24,A?8:7,A?0:30);
-   s+=`<rect x="250" y="25" width="62" height="58" fill="#fff" stroke="#bbb"/><rect x="250" y="25" width="62" height="16" fill="#d7263d"/>`+txt(281,37,A?'JUNE':'MAY',11,'#fff')+txt(281,72,'12',24,'#333');
+   s+=clock(200,55,24,f[1]?8:7,f[1]?0:30);
+   s+=`<rect x="250" y="25" width="62" height="58" fill="#fff" stroke="#bbb"/><rect x="250" y="25" width="62" height="16" fill="#d7263d"/>`+txt(281,37,f[2]?'JUNE':'MAY',11,'#fff')+txt(281,72,'12',24,'#333');
    s+=`<rect x="332" y="72" width="56" height="123" rx="6" fill="#e8eef2" stroke="#b8c4cc"/><line x1="332" y1="115" x2="388" y2="115" stroke="#b8c4cc"/><rect x="378" y="86" width="4" height="18" fill="#99a"/><rect x="378" y="125" width="4" height="22" fill="#99a"/>`;
-   s+=A?cat(170,250):'';
+   if(f[6])s+=cat(170,250);
    s+=`<rect x="80" y="165" width="215" height="10" rx="3" fill="#8b5a2b"/><path d="M92 175v70M283 175v70" stroke="#8b5a2b" stroke-width="7"/>`;
-   const pl=A?[105,235,268]:[105,135,235,268];pl.forEach(x=>s+=`<ellipse cx="${x}" cy="162" rx="14" ry="4" fill="#fff" stroke="#aaa"/>`);
-   s+=A?`<circle cx="178" cy="147" r="7" fill="#d62828"/><circle cx="192" cy="145" r="7" fill="#e63946"/><circle cx="185" cy="137" r="7" fill="#c1121f"/>`
+   (f[4]?[105,235,268]:[105,135,235,268]).forEach(x=>s+=`<ellipse cx="${x}" cy="162" rx="14" ry="4" fill="#fff" stroke="#aaa"/>`);
+   s+=f[5]?`<circle cx="178" cy="147" r="7" fill="#d62828"/><circle cx="192" cy="145" r="7" fill="#e63946"/><circle cx="185" cy="137" r="7" fill="#c1121f"/>`
        :`<path d="M168 148q16 10 32 -6" stroke="#f2c94c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M170 142q16 10 30 -8" stroke="#f7d65f" stroke-width="7" fill="none" stroke-linecap="round"/>`;
-   s+=`<path d="M166 150h40q-4 14 -20 14t-20 -14z" fill="#3a86ff"/>`;return s;},
-  diff:['Weather outside: sunny (A) – rainy (B)','Clock: eight o’clock (A) – half past seven (B)','Calendar: June (A) – May (B)','On the window sill: a green plant (A) – flowers in a vase (B)','Plates on the table: three (A) – four (B)','Fruit bowl: apples (A) – bananas (B)','Under the table: a cat (A) – nothing (B)']},
- {name:'In the classroom',draw:v=>{const A=v==='A';let s=`<rect width="400" height="200" fill="#e9f1f7"/><rect y="200" width="400" height="60" fill="#b9a58a"/>`;
-   s+=`<rect x="105" y="22" width="185" height="86" rx="4" fill="#2f4f3f" stroke="#8b5a2b" stroke-width="5"/>`+txt(197,55,A?'Monday':'Friday',22,'#fff',600)+txt(197,85,'Homework: p. '+(A?'34':'43'),14,'#e6f0e6',600);
-   s+=clock(52,48,22,A?9:11,0);
+   s+=`<path d="M166 150h40q-4 14 -20 14t-20 -14z" fill="#3a86ff"/>`;return s;}},
+ {name:'In the classroom',words:'board · homework · desk · globe · teacher · backpack · window · to sit at a desk',
+  f:[{l:'Day on the board',a:'Monday',b:'Friday',q:'Which day is written on the board?'},
+     {l:'Homework',a:'page 34',b:'page 43',q:'Which page is the homework?'},
+     {l:'The clock',a:'nine o’clock',b:'eleven o’clock',q:'What time is it on the clock?'},
+     {l:'The teacher’s T-shirt',a:'green',b:'purple',q:'What colour is the teacher’s T-shirt?'},
+     {l:'On the teacher’s desk',a:'a globe',b:'a pile of books',q:'What is on the teacher’s desk?'},
+     {l:'Students at the desks',a:'three',b:'two',q:'How many students are sitting at the desks?'},
+     {l:'Backpack on the floor',a:'red',b:'yellow',q:'What colour is the backpack on the floor?'}],
+  draw:f=>{let s=`<rect width="400" height="200" fill="#e9f1f7"/><rect y="200" width="400" height="60" fill="#b9a58a"/>`;
+   s+=`<rect x="105" y="22" width="185" height="86" rx="4" fill="#2f4f3f" stroke="#8b5a2b" stroke-width="5"/>`+txt(197,55,f[0]?'Monday':'Friday',22,'#fff',600)+txt(197,85,'Homework: p. '+(f[1]?'34':'43'),14,'#e6f0e6',600);
+   s+=clock(52,48,22,f[2]?9:11,0);
    s+=`<rect x="322" y="28" width="62" height="76" fill="#bfe3ff" stroke="#fff" stroke-width="6"/><line x1="353" y1="28" x2="353" y2="104" stroke="#fff" stroke-width="4"/>`;
-   s+=P(320,200,A?'#2a9d8f':'#9b5de5','#555');
+   s+=P(320,200,f[3]?'#2a9d8f':'#9b5de5','#555');
    s+=`<rect x="200" y="162" width="92" height="9" fill="#8b5a2b"/><path d="M206 171v29M286 171v29" stroke="#8b5a2b" stroke-width="5"/>`;
-   s+=A?`<path d="M228 162h14l-4 -6h-6z" fill="#555"/><circle cx="235" cy="142" r="14" fill="#3a86ff"/><path d="M228 136q6 -4 8 2t6 4" fill="#4fae5a"/>`
+   s+=f[4]?`<path d="M228 162h14l-4 -6h-6z" fill="#555"/><circle cx="235" cy="142" r="14" fill="#3a86ff"/><path d="M228 136q6 -4 8 2t6 4" fill="#4fae5a"/>`
        :`<rect x="220" y="152" width="34" height="9" fill="#d7263d"/><rect x="223" y="143" width="30" height="9" fill="#ffc928"/><rect x="221" y="134" width="32" height="9" fill="#2a9d8f"/>`;
-   const kids=[[50,'#e94f37'],[130,'#ffbe0b'],[210,'#3a86ff']];kids.forEach(([x,c],i)=>{if(A||i<2)s+=PS(x,232,c,i===1?'#d9a441':'#3b2a1a');s+=`<rect x="${x-30}" y="230" width="62" height="8" fill="#a0764b"/><path d="M${x-26} 238v20M${x+28} 238v20" stroke="#a0764b" stroke-width="4"/>`;});
-   s+=`<path d="M262 256h26l-3 -24h-20z" fill="${A?'#d7263d':'#ffc928'}"/><path d="M268 232q7 -10 14 0" stroke="#333" stroke-width="2" fill="none"/>`;return s;},
-  diff:['Board: Monday (A) – Friday (B)','Homework: page 34 (A) – page 43 (B)','Clock: nine o’clock (A) – eleven o’clock (B)','Teacher’s T-shirt: green (A) – purple (B)','On the teacher’s desk: a globe (A) – books (B)','Students: three (A) – two (B)','Bag on the floor: red (A) – yellow (B)']},
- {name:'At the beach',draw:v=>{const A=v==='A';let s=`<rect width="400" height="115" fill="#9fd8ff"/><rect y="110" width="400" height="55" fill="#2e86c1"/><rect y="160" width="400" height="100" fill="#f2d49b"/>`+sun(345,40);
-   [[70,40],[110,62],[170,30],[205,55]].slice(0,A?2:4).forEach(([x,y])=>s+=gull(x,y));
-   s+=`<path d="M220 140h70l-12 14h-46z" fill="#8b5a2b"/><line x1="255" y1="140" x2="255" y2="92" stroke="#555" stroke-width="3"/><path d="M257 94l28 42h-28z" fill="${A?'#ffffff':'#d7263d'}" stroke="#555"/>`;
-   if(A)s+=`<circle cx="110" cy="136" r="7" fill="#f1c27d"/><path d="M110 129a7 7 0 0 1 7 6h-14a7 7 0 0 1 7 -6" fill="#3b2a1a"/><path d="M96 142l8 -6M124 142l-8 -6" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"/>`;
-   s+=`<rect x="60" y="222" width="70" height="20" fill="#3a86ff" transform="rotate(-6 95 232)"/><line x1="95" y1="232" x2="95" y2="178" stroke="#555" stroke-width="3"/><path d="M55 182a40 22 0 0 1 80 0z" fill="${A?'#d7263d':'#ffc928'}"/>`;
+   [[50,'#e94f37'],[130,'#ffbe0b'],[210,'#3a86ff']].forEach(([x,c],i)=>{if(f[5]||i<2)s+=PS(x,232,c,i===1?'#d9a441':'#3b2a1a');s+=`<rect x="${x-30}" y="230" width="62" height="8" fill="#a0764b"/><path d="M${x-26} 238v20M${x+28} 238v20" stroke="#a0764b" stroke-width="4"/>`;});
+   s+=`<path d="M262 256h26l-3 -24h-20z" fill="${f[6]?'#d7263d':'#ffc928'}"/><path d="M268 232q7 -10 14 0" stroke="#333" stroke-width="2" fill="none"/>`;return s;}},
+ {name:'At the beach',words:'seagull · sailing boat · sail · beach umbrella · towel · sandcastle · flag · bucket · to swim',
+  f:[{l:'Seagulls',a:'two',b:'four',q:'How many seagulls are there in the sky?'},
+     {l:'Sail of the boat',a:'white',b:'red',q:'What colour is the sail of the boat?'},
+     {l:'Swimmer in the sea',a:'yes',b:'no',q:'Is somebody swimming in the sea?'},
+     {l:'Beach umbrella',a:'red',b:'yellow',q:'What colour is the beach umbrella?'},
+     {l:'Sandcastle',a:'with a flag',b:'without a flag',q:'Is there a flag on the sandcastle?'},
+     {l:'In the sand',a:'a ball',b:'a bucket',q:'What is lying in the sand in the middle?'}],
+  draw:f=>{let s=`<rect width="400" height="115" fill="#9fd8ff"/><rect y="110" width="400" height="55" fill="#2e86c1"/><rect y="160" width="400" height="100" fill="#f2d49b"/>`+sun(345,40);
+   [[70,40],[110,62],[170,30],[205,55]].slice(0,f[0]?2:4).forEach(([x,y])=>s+=gull(x,y));
+   s+=`<path d="M220 140h70l-12 14h-46z" fill="#8b5a2b"/><line x1="255" y1="140" x2="255" y2="92" stroke="#555" stroke-width="3"/><path d="M257 94l28 42h-28z" fill="${f[1]?'#ffffff':'#d7263d'}" stroke="#555"/>`;
+   if(f[2])s+=`<circle cx="110" cy="136" r="7" fill="#f1c27d"/><path d="M110 129a7 7 0 0 1 7 6h-14a7 7 0 0 1 7 -6" fill="#3b2a1a"/><path d="M96 142l8 -6M124 142l-8 -6" stroke="#f1c27d" stroke-width="3" stroke-linecap="round"/>`;
+   s+=`<rect x="60" y="222" width="70" height="20" fill="#3a86ff" transform="rotate(-6 95 232)"/><line x1="95" y1="232" x2="95" y2="178" stroke="#555" stroke-width="3"/><path d="M55 182a40 22 0 0 1 80 0z" fill="${f[3]?'#d7263d':'#ffc928'}"/>`;
    s+=`<rect x="270" y="210" width="50" height="28" fill="#e0b46a"/><rect x="266" y="196" width="16" height="16" fill="#e0b46a"/><rect x="308" y="196" width="16" height="16" fill="#e0b46a"/><rect x="286" y="188" width="18" height="24" fill="#e0b46a"/>`;
-   if(A)s+=`<line x1="295" y1="188" x2="295" y2="166" stroke="#555" stroke-width="2"/><path d="M295 166l14 5 -14 5z" fill="#d7263d"/>`;
-   s+=A?`<circle cx="200" cy="232" r="14" fill="#fff"/><path d="M186 232a14 14 0 0 1 28 0z" fill="#d7263d"/><path d="M193 220a14 14 0 0 1 0 24" stroke="#3a86ff" stroke-width="4" fill="none"/>`
-       :`<path d="M188 220h24l-4 26h-16z" fill="#f4a024"/><path d="M190 220q10 -14 20 0" stroke="#333" stroke-width="2" fill="none"/>`;return s;},
-  diff:['Seagulls: two (A) – four (B)','Sail of the boat: white (A) – red (B)','Swimmer in the sea: yes (A) – no (B)','Umbrella: red (A) – yellow (B)','Sandcastle: with a flag (A) – without a flag (B)','In the sand: a ball (A) – a bucket (B)']},
- {name:'In town',draw:v=>{const A=v==='A';let s=`<rect width="400" height="200" fill="#cfe8ff"/><rect y="190" width="400" height="22" fill="#c4c4c4"/><rect y="212" width="400" height="48" fill="#555"/><path d="M0 236h400" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>`;
-   if(A)s+=cloud(200,30);
-   const shops=[[10,'#f4a261','BAKERY'],[140,'#90be6d','CAFE'],[270,'#a2d2ff',A?'BOOKS':'SHOES']];
-   shops.forEach(([x,c,n])=>{s+=`<rect x="${x}" y="70" width="120" height="120" fill="${c}"/><rect x="${x}" y="58" width="120" height="14" fill="#333"/><rect x="${x+8}" y="78" width="104" height="22" fill="#fff"/>`+txt(x+60,95,n,15,'#222')+`<rect x="${x+10}" y="112" width="58" height="50" fill="#e8f4ff" stroke="#fff" stroke-width="3"/><rect x="${x+78}" y="122" width="30" height="68" fill="#6b4423"/>`;});
-   if(!A)s+=txt(39,143,'SALE',14,'#d7263d');
-   s+=`<rect x="40" y="200" width="150" height="40" rx="6" fill="#d7263d"/><rect x="50" y="207" width="26" height="14" fill="#cfe8ff"/><rect x="82" y="207" width="26" height="14" fill="#cfe8ff"/><rect x="114" y="207" width="26" height="14" fill="#cfe8ff"/><rect x="150" y="205" width="32" height="18" fill="#222"/>`+txt(166,219,A?'7':'12',14,'#ffc928')+`<circle cx="70" cy="242" r="9" fill="#222"/><circle cx="160" cy="242" r="9" fill="#222"/>`;
-   s+=`<rect x="247" y="140" width="5" height="52" fill="#333"/><rect x="238" y="104" width="22" height="40" rx="4" fill="#222"/><circle cx="249" cy="115" r="6" fill="${A?'#ff3b3b':'#552222'}"/><circle cx="249" cy="133" r="6" fill="${A?'#224422':'#3bdc5a'}"/>`;
+   if(f[4])s+=`<line x1="295" y1="188" x2="295" y2="166" stroke="#555" stroke-width="2"/><path d="M295 166l14 5 -14 5z" fill="#d7263d"/>`;
+   s+=f[5]?`<circle cx="200" cy="232" r="14" fill="#fff"/><path d="M186 232a14 14 0 0 1 28 0z" fill="#d7263d"/><path d="M193 220a14 14 0 0 1 0 24" stroke="#3a86ff" stroke-width="4" fill="none"/>`
+       :`<path d="M188 220h24l-4 26h-16z" fill="#f4a024"/><path d="M190 220q10 -14 20 0" stroke="#333" stroke-width="2" fill="none"/>`;return s;}},
+ {name:'In town',words:'bakery · café · shop window · bus · traffic light · pavement · umbrella · street',
+  f:[{l:'The third shop',a:'BOOKS',b:'SHOES',q:'What is the name of the shop on the right?'},
+     {l:'SALE sign in the bakery window',a:'no',b:'yes',q:'Is there a SALE sign in the bakery window?'},
+     {l:'Bus number',a:'7',b:'12',q:'What number is the bus?'},
+     {l:'Traffic light',a:'red',b:'green',q:'Is the traffic light red or green?'},
+     {l:'Person on the right',a:'with an umbrella',b:'with a dog',q:'What has the person on the right got?'},
+     {l:'Cloud in the sky',a:'yes',b:'no',q:'Is there a cloud in the sky?'}],
+  draw:f=>{let s=`<rect width="400" height="200" fill="#cfe8ff"/><rect y="190" width="400" height="22" fill="#c4c4c4"/><rect y="212" width="400" height="48" fill="#555"/><path d="M0 236h400" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>`;
+   if(f[5])s+=cloud(200,30);
+   [[10,'#f4a261','BAKERY'],[140,'#90be6d','CAFE'],[270,'#a2d2ff',f[0]?'BOOKS':'SHOES']].forEach(([x,c,n])=>{s+=`<rect x="${x}" y="70" width="120" height="120" fill="${c}"/><rect x="${x}" y="58" width="120" height="14" fill="#333"/><rect x="${x+8}" y="78" width="104" height="22" fill="#fff"/>`+txt(x+60,95,n,15,'#222')+`<rect x="${x+10}" y="112" width="58" height="50" fill="#e8f4ff" stroke="#fff" stroke-width="3"/><rect x="${x+78}" y="122" width="30" height="68" fill="#6b4423"/>`;});
+   if(!f[1])s+=txt(39,143,'SALE',14,'#d7263d');
+   s+=`<rect x="40" y="200" width="150" height="40" rx="6" fill="#d7263d"/><rect x="50" y="207" width="26" height="14" fill="#cfe8ff"/><rect x="82" y="207" width="26" height="14" fill="#cfe8ff"/><rect x="114" y="207" width="26" height="14" fill="#cfe8ff"/><rect x="150" y="205" width="32" height="18" fill="#222"/>`+txt(166,219,f[2]?'7':'12',14,'#ffc928')+`<circle cx="70" cy="242" r="9" fill="#222"/><circle cx="160" cy="242" r="9" fill="#222"/>`;
+   s+=`<rect x="247" y="140" width="5" height="52" fill="#333"/><rect x="238" y="104" width="22" height="40" rx="4" fill="#222"/><circle cx="249" cy="115" r="6" fill="${f[3]?'#ff3b3b':'#552222'}"/><circle cx="249" cy="133" r="6" fill="${f[3]?'#224422':'#3bdc5a'}"/>`;
    s+=P(345,192,'#264653');
-   s+=A?`<line x1="345" y1="166" x2="345" y2="140" stroke="#333" stroke-width="2"/><path d="M322 144a23 14 0 0 1 46 0z" fill="#9b5de5"/>`:dog(372,192);return s;},
-  diff:['Third shop: BOOKS (A) – SHOES (B)','SALE sign in the bakery window: no (A) – yes (B)','Bus number: 7 (A) – 12 (B)','Traffic light: red (A) – green (B)','Person on the right: with an umbrella (A) – with a dog (B)','Cloud in the sky: yes (A) – no (B)']}
+   s+=f[4]?`<line x1="345" y1="166" x2="345" y2="140" stroke="#333" stroke-width="2"/><path d="M322 144a23 14 0 0 1 46 0z" fill="#9b5de5"/>`:dog(372,192);return s;}}
 ];
-const sel=document.getElementById('sceneSel'),pics=document.getElementById('pics'),sol=document.getElementById('sol'),solBtn=document.getElementById('solBtn');
+
+const sel=document.getElementById('sceneSel'),pane=document.getElementById('pane'),how=document.getElementById('how'),howNote=document.getElementById('howNote');
 sel.innerHTML=scenes.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
-let mode='hide';
-const svg=(i,v)=>`<svg viewBox="0 0 400 260" role="img" aria-label="${scenes[i].name}, picture ${v}">${scenes[i].draw(v)}</svg>`;
-function renderPics(){const i=+sel.value;
-  if(mode==='hide')pics.innerHTML=`<div class="cover">Picture hidden.<br>Who is next? Tap “Show picture A” or “Show picture B”.</div>`;
-  else if(mode==='split')pics.innerHTML=`<div class="pic b flip"><span class="lab">Student B</span>${svg(i,'B')}</div><div class="pic"><span class="lab">Student A</span>${svg(i,'A')}</div>`;
-  else pics.innerHTML=`<div class="pic ${mode==='B'?'b':''}"><span class="lab">Picture ${mode}</span>${svg(i,mode)}</div>`;
-  document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===mode));
-  document.getElementById('solCount').textContent=`There are ${scenes[i].diff.length} differences.`;}
-function renderSol(){const i=+sel.value;sol.innerHTML=`<b>The differences</b><ol>${scenes[i].diff.map(d=>`<li>${d}</li>`).join('')}</ol>`;}
-document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{mode=b.dataset.show;renderPics();});
-sel.onchange=()=>{mode='hide';sol.hidden=true;solBtn.textContent='Show the differences';renderPics();};
-document.getElementById('sceneRnd').onclick=()=>{let n;do{n=Math.floor(Math.random()*scenes.length);}while(n===+sel.value);sel.value=n;sel.onchange();};
-solBtn.onclick=()=>{sol.hidden=!sol.hidden;if(!sol.hidden)renderSol();solBtn.textContent=sol.hidden?'Show the differences':'Hide the differences';};
-renderPics();
+const allA=i=>scenes[i].f.map(()=>true),allB=i=>scenes[i].f.map(()=>false);
+const rndF=n=>Array.from({length:n},()=>Math.random()<.5);
+function variants(n,k){const out=[];let g=0;while(out.length<k&&g++<800){const v=rndF(n);if(out.every(o=>o.filter((x,j)=>x!==v[j]).length>=2))out.push(v);}return out;}
+const svg=(i,f,label)=>`<svg viewBox="0 0 400 260" role="img" aria-label="${scenes[i].name}${label?', '+label:''}">${scenes[i].draw(f)}</svg>`;
+const cover=t=>`<div class="cover">${t}</div>`;
+const val=(ft,on)=>on?ft.a:ft.b;
+
+const howTo={
+ diff:{s:['Student B looks away. Student A taps <b>Show picture A</b> and describes it. B listens and takes notes.','Tap <b>Hide</b>. Now A looks away. B taps <b>Show picture B</b> and describes it – and says what is different.','Ask each other questions about the things you are not sure about.','Check with <b>Show the differences</b>.'],
+   n:'<b>Table mode:</b> Put a tablet flat on the table between you. Picture B is upside down, so each of you sees only your own picture the right way up. No peeking!'},
+ which:{s:['Student B looks away. Student A taps <b>Show my secret picture</b>, looks at it carefully and hides it again.','A describes the secret picture. B looks at the four pictures and asks questions.','When B is sure, B taps the picture. Was it right?','Swap roles and start a new round.'],
+   n:'If A needs to look again, B must look away. The four pictures only have small differences – listen carefully!'},
+ memory:{s:['Student A taps <b>Show the picture</b> and has 30 seconds to remember as much as possible.','The picture disappears. B asks the questions – A answers from memory in full sentences.','B opens the answer and checks. Count the correct answers.','Swap roles and take a new picture.'],
+   n:'Answer in full sentences: “I think there were three ducks on the pond.”'},
+ draw:{s:['Student B gets paper and a pencil and looks away.','Student A taps <b>Show the picture</b> and describes it step by step. B draws.','B may ask questions: “Where exactly? How big is it?”','Tap <b>Compare</b>: Look at the picture together. What is the same, what is different?'],
+   n:'Describe in this order: the place – the background – the middle – the foreground – details like colours and numbers.'}
+};
+let fmt='diff',st={};
+function setFmt(f){fmt=f;document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fmt===f));
+  document.querySelectorAll('details[data-for]').forEach(d=>d.open=d.dataset.for===f);how.innerHTML=howTo[f].s.map(x=>`<li>${x}</li>`).join('');howNote.innerHTML=howTo[f].n;newRound();}
+function newRound(){const i=+sel.value,n=scenes[i].f.length;clearInterval(st.t);
+  st={i,mode:'hide'};
+  if(fmt==='which'){st.vars=variants(n,4);st.target=Math.floor(Math.random()*4);st.picked=null;}
+  if(fmt==='memory'||fmt==='draw'){st.f=rndF(n);}
+  document.getElementById('vocabList').innerHTML=scenes[i].words.split(' · ').map(w=>`<li>${w}</li>`).join('');
+  render();}
+function render(){const i=st.i,S=scenes[i];let h='';
+  if(fmt==='diff'){
+    h=`<div class="row" style="margin-bottom:12px"><button data-a="A" class="solid" style="background:var(--red);border-color:var(--red)">Show picture A</button><button data-a="B" class="solid">Show picture B</button><button data-a="hide">Hide</button><button data-a="split">Table mode (A + B)</button></div><div class="pics">`;
+    if(st.mode==='hide')h+=cover('Picture hidden.<br>Who is next? Tap “Show picture A” or “Show picture B”.');
+    else if(st.mode==='split')h+=`<div class="pic b flip"><span class="lab">Student B</span>${svg(i,allB(i),'picture B')}</div><div class="pic"><span class="lab">Student A</span>${svg(i,allA(i),'picture A')}</div>`;
+    else h+=`<div class="pic ${st.mode==='B'?'b':''}"><span class="lab">Picture ${st.mode}</span>${svg(i,st.mode==='A'?allA(i):allB(i),'picture '+st.mode)}</div>`;
+    h+=`</div><div class="row" style="margin-top:12px"><button data-a="sol">${st.sol?'Hide':'Show'} the differences</button><span style="color:var(--muted);font-weight:700">There are ${S.f.length} differences.</span></div>`;
+    if(st.sol)h+=`<div class="sol"><b>The differences</b><ol>${S.f.map(x=>`<li>${x.l}: ${x.a} (A) – ${x.b} (B)</li>`).join('')}</ol></div>`;
+  }
+  if(fmt==='which'){
+    h=`<div class="row" style="margin-bottom:12px"><button data-a="secret" class="main">${st.mode==='secret'?'Hide my secret picture':'Show my secret picture'}</button><button data-a="new">New round</button></div><div class="pics">`;
+    h+=st.mode==='secret'?`<div class="pic"><span class="lab">Secret picture – only for A</span>${svg(i,st.vars[st.target],'secret picture')}</div>`:cover('Student A: Tap “Show my secret picture”.<br>Student B: Look away!');
+    h+=`</div><h3 style="margin:16px 0 8px">Student B: Which picture is it?</h3><div class="thumbs">${st.vars.map((v,k)=>`<button data-pick="${k}" class="${st.picked===null?'':k===st.target?'ok':k===st.picked?'bad':''}" aria-label="Picture ${k+1}"><span class="num">${k+1}</span>${svg(i,v,'picture '+(k+1))}</button>`).join('')}</div>`;
+    if(st.picked!==null)h+=`<div class="sol" aria-live="polite"><b>${st.picked===st.target?'Well done! That’s the right picture.':'Not quite – it was picture '+(st.target+1)+'.'}</b><ol>${S.f.map(x=>`<li>${x.l}: ${val(x,st.vars[st.target][S.f.indexOf(x)])}</li>`).join('')}</ol></div>`;
+  }
+  if(fmt==='memory'){
+    h=`<div class="row" style="margin-bottom:12px"><button data-a="look" class="main"${st.mode==='look'?' disabled':''}>Show the picture (30 seconds)</button><button data-a="new">New picture</button></div><div class="pics">`;
+    h+=st.mode==='look'?`<div class="pic"><span class="lab">Remember! <span id="cd">${st.left}</span> s</span>${svg(i,st.f)}</div>`:cover(st.mode==='done'?'Picture hidden. Student B: ask the questions!':'Student A: Get ready to remember the picture.');
+    h+=`</div>`;
+    if(st.mode==='done')h+=`<h3 style="margin:16px 0 4px">Questions for Student B to ask</h3><div class="qs">${S.f.map((x,k)=>`<details><summary>${k+1}. ${x.q}</summary><p class="ans">Answer: <b>${val(x,st.f[k])}</b></p></details>`).join('')}<details><summary>${S.f.length+1}. What else can you remember about the picture?</summary><p class="ans">Open question – compare with the picture: <button data-a="peek">Show the picture again</button></p></details></div>`;
+  }
+  if(fmt==='draw'){
+    h=`<div class="row" style="margin-bottom:12px"><button data-a="showA" class="main">Show the picture (only A)</button><button data-a="hide">Hide</button><button data-a="cmp" class="solid">Compare</button><button data-a="new">New picture</button></div><div class="pics">`;
+    h+=st.mode==='hide'?cover('Student B: paper and pencil ready – and look away!<br>Student A: Tap “Show the picture”.'):`<div class="pic"><span class="lab">${st.mode==='cmp'?'Compare with your drawing':'Only for Student A'}</span>${svg(i,st.f)}</div>`;
+    h+=`</div>`;
+  }
+  pane.innerHTML=h;}
+pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(b.dataset.pick!==undefined){if(st.picked===null){st.picked=+b.dataset.pick;st.mode='hide';render();}return;}
+  if(a==='new'){newRound();return;}
+  if(fmt==='diff'){if(a==='sol')st.sol=!st.sol;else st.mode=a;}
+  if(fmt==='which'&&a==='secret')st.mode=st.mode==='secret'?'hide':'secret';
+  if(fmt==='memory'&&(a==='look'||a==='peek')){st.mode='look';st.left=a==='peek'?10:30;clearInterval(st.t);
+    st.t=setInterval(()=>{st.left--;const c=document.getElementById('cd');if(c)c.textContent=st.left;if(st.left<=0){clearInterval(st.t);st.mode='done';render();}},1000);}
+  if(fmt==='draw'){st.mode=a==='showA'?'show':a==='cmp'?'cmp':'hide';}
+  render();});
+document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>setFmt(b.dataset.fmt));
+sel.onchange=newRound;
+document.getElementById('sceneRnd').onclick=()=>{let n;do{n=Math.floor(Math.random()*scenes.length);}while(n===+sel.value);sel.value=n;newRound();};
+setFmt('diff');
 
 /* ---------- Part 3: Dialogue ---------- */
 const sc=[
